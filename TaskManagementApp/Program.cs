@@ -1,3 +1,6 @@
+using Microsoft.EntityFrameworkCore;
+using TaskManagementApp.Data;
+
 
 namespace TaskManagementApp
 {
@@ -8,7 +11,12 @@ namespace TaskManagementApp
             var builder = WebApplication.CreateBuilder(args);
 
             builder.Services.AddControllers();
+
             builder.Services.AddOpenApi();
+
+            // Add Entity Framework
+            builder.Services.AddDbContext<TaskManagementDbContext>(options =>
+                options.UseNpgsql(builder.Configuration.GetConnectionString("TaskManagementDb")));
 
             var app = builder.Build();
 

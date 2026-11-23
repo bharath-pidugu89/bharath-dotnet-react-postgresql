@@ -6,14 +6,6 @@ Accept: application/json
 POST {{TaskManagementApp_HostAddress}}/mytask
 Content-Type: application/json
 
-{
-  "title": "Test task",
-  "description": "Test description",
-  "dueDate": "2026-12-01T00:00:00",
-  "status": "Pending",
-  "priority": "High"
-}
-
 PUT {{TaskManagementApp_HostAddress}}/mytask/1
 Content-Type: application/json
 
