@@ -24,20 +24,34 @@ namespace TaskManagementApp.Controllers
         [HttpGet]
         public async Task<ActionResult<IEnumerable<TaskProps>>> GetTasks()
         {
-            return await _context.Tasks.ToListAsync();
+            try
+            {
+                return await _context.Tasks.ToListAsync();
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Internal server error: {ex.Message}");
+            }
         }
 
         [HttpGet("{id}")]
         public async Task<ActionResult<TaskProps>> GetTask(int id)
         {
-            var task = await _context.Tasks.FindAsync(id);
-
-            if (task == null)
+            try
             {
-                return NotFound();
-            }
+                var task = await _context.Tasks.FindAsync(id);
 
-            return task;
+                if (task == null)
+                {
+                    return NotFound();
+                }
+
+                return task;
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Internal server error: {ex.Message}");
+            }
         }
 
         public class createPostRequest
@@ -61,25 +75,32 @@ namespace TaskManagementApp.Controllers
                 CreatedAt = DateTime.UtcNow
             };
 
-            if(string.IsNullOrEmpty(task.Title))
+            try
             {
-                return BadRequest("Title is required.");
-            }
+                if (string.IsNullOrEmpty(task.Title))
+                {
+                    return BadRequest("Title is required.");
+                }
 
-            if (string.IsNullOrEmpty(task.Priority) && !_priorityList.Contains(task.Priority))
+                if (string.IsNullOrEmpty(task.Priority) && !_priorityList.Contains(task.Priority))
+                {
+                    return BadRequest($"Invalid priority. Allowed values are: {string.Join(", ", _priorityList)}");
+                }
+
+                if (string.IsNullOrEmpty(task.Status) && !_statusList.Contains(task.Status))
+                {
+                    return BadRequest($"Invalid status. Allowed values are: {string.Join(", ", _statusList)}");
+                }
+
+                _context.Tasks.Add(task);
+                await _context.SaveChangesAsync();
+
+                return CreatedAtAction(nameof(GetTask), new { id = task.ID }, task);
+            }
+            catch (Exception ex)
             {
-                return BadRequest($"Invalid priority. Allowed values are: {string.Join(", ", _priorityList)}");
+                return StatusCode(500, $"Internal server error: {ex.Message}");
             }
-
-            if(string.IsNullOrEmpty(task.Status) && !_statusList.Contains(task.Status))
-            {
-                return BadRequest($"Invalid status. Allowed values are: {string.Join(", ", _statusList)}");
-            }
-
-            _context.Tasks.Add(task);
-            await _context.SaveChangesAsync();
-
-            return CreatedAtAction(nameof(GetTask), new { id = task.ID }, task);
         }
 
         public class updatePutRequest
@@ -96,6 +117,7 @@ namespace TaskManagementApp.Controllers
         {
             var AllTrue = false;
 
+            try { 
             var existingTask = await _context.Tasks.FindAsync(id);
 
             if (existingTask == null)
@@ -135,23 +157,34 @@ namespace TaskManagementApp.Controllers
 
                 return NoContent();
             }
-            
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Internal server error: {ex.Message}");
+            }
         }
 
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> DeleteTask(int id)
         {
-            var task = await _context.Tasks.FindAsync(id);
-
-            if (task == null)
+            try
             {
-                return NotFound();
+                var task = await _context.Tasks.FindAsync(id);
+
+                if (task == null)
+                {
+                    return NotFound();
+                }
+
+                _context.Tasks.Remove(task);
+                await _context.SaveChangesAsync();
+
+                return NoContent();
             }
-
-            _context.Tasks.Remove(task);
-            await _context.SaveChangesAsync();
-
-            return NoContent();
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Internal server error: {ex.Message}");
+            }
         }
     }
 }
