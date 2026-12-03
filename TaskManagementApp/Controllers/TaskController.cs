@@ -61,17 +61,17 @@ namespace TaskManagementApp.Controllers
                 CreatedAt = DateTime.UtcNow
             };
 
-            if(!string.IsNullOrEmpty(task.Title))
+            if(string.IsNullOrEmpty(task.Title))
             {
                 return BadRequest("Title is required.");
             }
 
-            if (!string.IsNullOrEmpty(task.Priority) && !_priorityList.Contains(task.Priority))
+            if (string.IsNullOrEmpty(task.Priority) && !_priorityList.Contains(task.Priority))
             {
                 return BadRequest($"Invalid priority. Allowed values are: {string.Join(", ", _priorityList)}");
             }
 
-            if(!string.IsNullOrEmpty(task.Status) && !_statusList.Contains(task.Status))
+            if(string.IsNullOrEmpty(task.Status) && !_statusList.Contains(task.Status))
             {
                 return BadRequest($"Invalid status. Allowed values are: {string.Join(", ", _statusList)}");
             }
